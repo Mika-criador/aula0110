@@ -42,3 +42,9 @@ git commit -m "aula0110"
 git branch -M main
 git remote add origin https://github.com/Mika-criador/aula0110.git
 git push -u origin main
+
+PARA ATUALIZAR NOVAS MODIFICAÇÕES:
+git add .
+git commit -m "atualiza readme"
+git push
+entra o git e atualiza (F5)
