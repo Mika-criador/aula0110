@@ -26,3 +26,19 @@ export default function RootLayout() {
     <Stack screenOptions={{ headerShown: false }} />
   );
 }"
+
+
+SALVAR NO GITHUB
+
+ENTRA NO GIT
+REPOSITORIES
+CLIQUE EM "NEW"
+CREATE REPOSITORY
+
+NO TERMINAL:
+git init
+git add .
+git commit -m "aula0110"    
+git branch -M main
+git remote add origin https://github.com/Mika-criador/aula0110.git
+git push -u origin main
