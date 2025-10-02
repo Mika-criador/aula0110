@@ -1,4 +1,8 @@
 {
   "name": "treinos",
-  "slug": "treinos"
+  "slug": "treinos",
+  "plugins": [
+    "expo-sqlite",
+    "expo-router"
+  ],"scheme": "App de treino"
 }
