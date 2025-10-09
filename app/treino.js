@@ -31,15 +31,48 @@ function deleteAllTreinos() {
   db.runSync('DELETE FROM treinos');
 }
 
+function getTreinoById(id) {
+  const [treino] = db.getAllSync('SELECT * FROM treinos WHERE id = ?', [id]);
+  return treino;
+}
+
+function updateTreino(id, atividade, duracao, categoria) {
+  db.runSync('UPDATE treinos SET atividade = ?, duracao = ?, categoria = ? WHERE id = ?', [atividade, duracao, categoria, id]);
+  
+}
+
 export default function sqlite() {
   const [atividade, setAtividade] = useState("");
   const [duracao, setDuracao] = useState("");
   const [categoria, setCategoria] = useState("");
   const [treinos, setTreinos] = useState([]);
+  const [editandoId, setEditandoId] = useState(null);
 
   function carregarTreinos() {
     const data = getTreinos();
     setTreinos(data);
+  }
+
+  function editarTreino(id) {
+    const treino = getTreinoById(id);
+    if (!treino) return;
+    setAtividade(treino.atividade);
+    const val = String(treino.duracao);
+    setDuracao(val);
+    setCategoria(treino.categoria);
+    setEditandoId(id);
+  }
+
+  function atualizarTreino() {
+    const desc = atividade.trim();
+    const val = parseFloat(duracao);
+    const cat = categoria.trim();
+    updateTreino(editandoId, desc, val, cat);
+    setAtividade("");
+    setDuracao("");
+    setCategoria("");
+    setEditandoId(null);
+    carregarTreinos();
   }
 
   function salvarTreinos() {
@@ -72,6 +105,8 @@ export default function sqlite() {
     carregarTreinos();
   }, []);
 
+
+
   return (
     <SafeAreaView style={estilos.container}>
       <Text style={estilos.titulo}>Treinos</Text>
@@ -96,7 +131,11 @@ export default function sqlite() {
           placeholder="Categoria"
           style={estilos.campoTexto}
         />
-        <Button title="Salvar" onPress={salvarTreinos} />
+      </View>
+
+      <View style={estilos.botoesSalvaAtualiza}>
+        <Button title="Salvar" onPress={salvarTreinos} disabled={!!editandoId} /> 
+        <Button title="Atualizar" onPress={atualizarTreino} disabled={!editandoId} />
       </View>
 
       <View style={estilos.botoesAcao}>
@@ -110,9 +149,11 @@ export default function sqlite() {
         renderItem={({ item }) => (
           <View style={estilos.itemLinha}>
             <Text> {item.atividade} - {item.duracao} - {item.categoria}</Text>
-            <TouchableOpacity onPress={() => excluirTreinos(item.id)}>
-              <Text style={estilos.botaoExcluir}>X</Text>
-            </TouchableOpacity>
+            
+               <View style={estilos.acoesLinha}>
+              <Button title="E" onPress={() => editarTreino(item.id)} />
+              <Button title="x" color="#ff0101ff" onPress={() => excluirTreinos(item.id)} />
+            </View>
           </View>
         )}
       />
@@ -155,11 +196,21 @@ const estilos = StyleSheet.create({
     justifyContent: "space-between", 
     marginVertical: 10 
   },
+  botoesSalvaAtualiza: { 
+    flexDirection: "row", 
+    justifyContent: "center",
+    gap: 10
+
+  },
   itemLinha: { 
     flexDirection: "row", 
     justifyContent: "space-between", 
     alignItems: "center", 
     paddingVertical: 6 
+  },
+    acoesLinha: {
+    flexDirection: "row",
+    gap: 4,
   },
   textoItem: { 
     fontSize: 16 
